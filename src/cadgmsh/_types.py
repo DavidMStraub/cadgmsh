@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
     from build123d.topology import Shape as _B3DShape
+    from cadquery.assembly import Assembly as _CQAssembly  # type: ignore
     from cadquery.occ_impl.shapes import Shape as _CQShape  # type: ignore
 
 
@@ -37,6 +38,6 @@ class CadInterface(Protocol):
 
 
 if TYPE_CHECKING:
-    Shape = _B3DShape | _CQShape | OccShape | CadInterface
+    Shape = _B3DShape | _CQShape | _CQAssembly | OccShape | CadInterface
 else:
     Shape = OccShape | CadInterface

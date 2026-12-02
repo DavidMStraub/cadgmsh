@@ -72,6 +72,22 @@ class TestCadQuery:
         result = cadgmsh.mesh(car, lc=0.5, physical={"wheels": car.children[1]})
         assert n_cells(result, "wheels") == n_cells(result, "axle")
 
+    def test_sketch_is_meshed_at_each_of_its_locations(self):
+        cq = self.cq
+        locs = [cq.Location((0, 0, 0)), cq.Location((5, 0, 0))]
+        sketch = cq.Sketch(locs=locs).rect(1, 1)
+        assy = cq.Assembly(name="assy").add(sketch, name="squares")
+        result = cadgmsh.mesh(assy, lc=0.5, dim=2)
+        assert bounds(result) == ([-0.5, -0.5, 0], [5.5, 0.5, 0])
+
+    def test_sketch_of_edges(self):
+        cq = self.cq
+        sketch = cq.Sketch().segment((0, 0), (2, 0)).segment((2, 1))
+        assy = cq.Assembly(name="assy").add(sketch, name="lines")
+        result = cadgmsh.mesh(assy, lc=0.5, dim=1)
+        assert n_cells(result, "lines") > 0
+        assert bounds(result) == ([0, 0, 0], [2, 1, 0])
+
 
 class TestBuild123d:
     @pytest.fixture(autouse=True)

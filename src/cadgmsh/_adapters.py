@@ -64,7 +64,12 @@ def _cadquery(root: Any) -> dict[str, Any]:
         if isinstance(obj, cq.Shape):
             return obj
         if isinstance(obj, cq.Sketch):
-            return obj._faces
+            # iterating applies the sketch's locations, and gives its edges
+            # when it has no faces
+            members = list(obj)
+            if not members:
+                raise ValueError("Sketch contains no faces or edges")
+            return cq.Compound.makeCompound(members)
         if isinstance(obj, cq.Workplane):
             shapes = [
                 as_shape(v) for v in obj.vals() if isinstance(v, cq.Shape | cq.Sketch)
